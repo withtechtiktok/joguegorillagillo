@@ -81,6 +81,8 @@ button:focus-visible{outline:3px solid var(--acc)}
  <button class="chip" id="bMis">Missões</button>
  <button class="chip" id="bNet">Online</button>
  <button class="chip" id="bChat" hidden>Chat</button>
+ <button class="chip" id="bAcc">Conta</button>
+ <button class="chip" id="bPick" hidden>Picareta</button>
  <button class="chip" id="bCam">Câmera</button>
  <button class="chip" id="bExit" hidden>Sair do modo</button>
 </div>
@@ -118,11 +120,17 @@ if(!window.THREE){$('box').innerHTML='<h2>O 3D não carregou</h2><p>Verifique a 
 const T=THREE,PI=Math.PI;
 // ---------- save
 let S={coins:0,volts:0,picks:[0],bag:0,xp:0,color:'#6b7a8f',owned:[],eq:{},ores:{},st:{},claimed:[],mon:'sombra',cfg:{}};
-try{Object.assign(S,JSON.parse(localStorage.getItem('gillo1')||'{}'))}catch(e){}
+// ---------- contas (guardadas neste navegador)
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const accs=()=>{try{return JSON.parse(lsGet('gillo_acc')||'{}')||{}}catch(e){return{}}};
+let USER=lsGet('gillo_sess')||'';if(USER&&!accs()[USER])USER='';
+const SAVEKEY=USER?'gillo1_u_'+USER:null;
+try{if(SAVEKEY)Object.assign(S,JSON.parse(lsGet(SAVEKEY)||'{}'))}catch(e){}
+if(USER&&!S.nick)S.nick=accs()[USER].n;
 S.cfg=Object.assign({bright:100,time:'dia',shadows:true,sens:100,fov:58,vol:70,fps:false},S.cfg);
 if(!S.st.runas)S.st.runas=[];
 if(!Array.isArray(S.picks)||!S.picks.length)S.picks=[0];
-const save=()=>{try{localStorage.setItem('gillo1',JSON.stringify(S))}catch(e){}};
+const save=()=>{if(SAVEKEY)lsSet(SAVEKEY,JSON.stringify(S))};
 const stat=k=>S.st[k]||0;
 const level=()=>Math.floor(S.xp/200)+1;
 function addXP(n){const l=level();S.xp+=n;save();hud();if(level()>l){toast('Subiu para o nível '+level()+'!');sfx('win');refreshMon();refreshOres()}}
@@ -361,7 +369,7 @@ function drawMirror(){
  mcam.projectionMatrix.makePerspective(e.x-o.w/2,e.x+o.w/2,o.h/2-e.y,-o.h/2-e.y,e.z,e.z+120);
  mcam.projectionMatrixInverse.copy(mcam.projectionMatrix).invert();
  const bv=me.visible;me.visible=true;me.userData.body.visible=true;
- o.m.visible=false;R.setRenderTarget(o.rt);R.render(scene,mcam);R.setRenderTarget(null);o.m.visible=true;
+ const vmv=vm.visible;vm.visible=false;o.m.visible=false;R.setRenderTarget(o.rt);R.render(scene,mcam);R.setRenderTarget(null);o.m.visible=true;vm.visible=vmv;
  me.visible=bv&&!P.fp;
 }
 // sala da loja: um gorila por item + botão comprar
@@ -440,6 +448,7 @@ const BAGS=[{n:'Sem bolsa',cap:1,p:0},{n:'Bolsa pequena',cap:10,p:120},{n:'Bolsa
 if(!BAGS[S.bag])S.bag=0;
 const oreCount=()=>Object.values(S.ores).reduce((a,b)=>a+(+b||0),0);
 const bestPick=()=>Math.max(...S.picks);
+const curPick=()=>S.picks.includes(S.pickSel)?S.pickSel:bestPick();
 const CR=58;
 const AREAS=[
  {n:'Mina principal',z:0,floor:0x4a4550,rock:0x38333f,sky:0x0b0910,l:[0x7df9ff,0xffb347,0xc084fc],ores:{Ferro:22,Ouro:14,Diamante:7}},
@@ -479,24 +488,57 @@ AREAS.forEach((A,ai)=>{const g=new T.Group();cave.add(g);A.g=g;
    doorway(g,A,CX+Math.cos(an)*(CR-3),Math.sin(an)*(CR-3),B2.l[0],B2.n.replace(/Caverna d[eo] /,'').toUpperCase(),'Ir para: '+B2.n,()=>gotoArea(k+1,CX-44,B2.z,PI/2),0)})}
  else doorway(g,A,CX-(CR-3),A.z,0xcfffe0,'MINA','Voltar pra mina principal',()=>gotoArea(0,CX-42,0,PI/2),ai);
 });
-function refreshOres(){for(const o of ores)o.a.txt=level()<o.t.lv?o.t.n+' · precisa do nível '+o.t.lv:bestPick()<o.t.p?o.t.n+' · precisa: '+PICKS[o.t.p].n:'Minerar '+o.t.n}
+function refreshOres(){for(const o of ores)o.a.txt=level()<o.t.lv?o.t.n+' · precisa do nível '+o.t.lv:curPick()<o.t.p?o.t.n+' · precisa: '+PICKS[o.t.p].n:'Minerar '+o.t.n}
 refreshOres();
 let mineCd=0;
 const pickG=new T.Group();pickG.rotation.order='YXZ';pickG.visible=false;scene.add(pickG);
-cyl(.07,.07,1.6,M(0x7b4f2a),0,.4,0,pickG,6);box(1.2,.2,.2,M(0x9aa3a0),0,1.2,0,pickG);
-for(const sx of[-1,1])cone(.12,.3,M(0xc9d2d8),sx*.7,1.2,0,pickG,5).rotation.z=-sx*1.57;
+const pkH=M(0x7b4f2a),pkM=M(0x9aa3a0),pkM2=M(0xc9d2d8);
+function buildPick(p){cyl(.07,.07,1.6,pkH,0,.4,0,p,6);box(1.2,.2,.2,pkM,0,1.2,0,p);
+ for(const sx of[-1,1])cone(.12,.3,pkM2,sx*.7,1.2,0,p,5).rotation.z=-sx*1.57}
+buildPick(pickG);
+const PKC=[[0x8a6038,0xa8794a],[0x8d9591,0xb4bcb8],[0xb9c3c9,0xe4ebef],[0x36d6ff,0xa8f1ff],[0xd8283a,0xff7a86],[0x9d5cff,0xe0c4ff]];
+function setPickLook(i){const c=PKC[i]||PKC[0];pkM.color.set(c[0]);pkM2.color.set(c[1])}
+setPickLook(curPick());
+function equipPick(i){if(!S.picks.includes(i))return;S.pickSel=i;setPickLook(i);save();refreshOres();hud()}
+function cyclePick(){const l=[...S.picks].sort((a,b)=>a-b),i=l.indexOf(curPick()),n=l[(i+1)%l.length];equipPick(n);toast('Equipada: '+PICKS[n].n)}
+$('bPick').onclick=()=>{$('bPick').blur();cyclePick()};
 let swing=0,hits=[];
 function stepMineAnim(dt){
  if(swing>0){swing-=dt;const k=1-Math.max(0,swing)/.26,a=k<.35?.3-1.0*(k/.35):-.7+2.6*Math.pow((k-.35)/.65,2);
   pickG.position.set(P.p.x+Math.sin(P.yaw)*.9,P.p.y+1.5,P.p.z+Math.cos(P.yaw)*.9);pickG.rotation.set(a,P.yaw,0)}
- pickG.visible=swing>0&&mode==='cave';
+ pickG.visible=swing>0&&mode==='cave'&&!vmOn;
  hits=hits.filter(h=>{h.t-=dt;if(h.t>0)return true;const o=h.o,c=o.t.c;
   burst(o.x,1.3,o.z,c,h.kill?16:9,.11,7);burst(o.x,1.2,o.z,0xffe9a0,5,.07,9);burst(o.x,.9,o.z,0x68616e,h.kill?10:5,.13,5);
   if(h.kill)o.g.visible=false;else o.sh=.28;return false});
  for(const o of ores)if(o.sh>0){o.sh-=dt;o.g.rotation.z=o.sh>0?Math.sin(o.sh*80)*o.sh*.9:0}}
+// ===== mãos em primeira pessoa =====
+scene.add(cam);
+const vm=new T.Group(),vmFur=M(S.color),vmSkin=M(0xf0c9a5);cam.add(vm);vm.visible=false;
+let vmOn=false;
+const vmHands=[-1,1].map(s=>{const h=new T.Group();h.position.set(s*.5,-.5,-1.2);vm.add(h);
+ const f=ball(.2,vmSkin,0,0,0,h);f.scale.set(1,.8,1.15);
+ for(const k of[-.17,-.06,.06,.17]){const fg=ball(.05,vmSkin,k*.7,-.03,-.19,h);fg.scale.set(1,.9,1.3)}
+ const a=cyl(.15,.2,1.5,vmFur,0,-.3,.6,h,12);a.rotation.x=2.0;
+ return h});
+const vmPick=new T.Group();vmPick.scale.setScalar(.34);vmPick.position.set(0,-.14,-.02);buildPick(vmPick);vmHands[1].add(vmPick);
+vm.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false}});
+function stepVM(dt,t,sp){
+ vmOn=P.fp&&P.alive&&!asMonster&&!player.held&&!cine&&mode!=='game';
+ vm.visible=vmOn;if(!vmOn)return;
+ vmFur.color.set(S.color);
+ const hold=!!held,inCave=mode==='cave',bob=Math.min(1,sp/6),w=t*9;
+ vm.position.set(Math.cos(w*.5)*.03*bob,Math.abs(Math.sin(w*.5))*-.05*bob,0);
+ vmPick.visible=inCave;
+ for(let i=0;i<2;i++){const h=vmHands[i],s=i?1:-1;
+  if(hold){h.position.set(s*.35,-.15,-1.2);h.rotation.set(-.6,0,0)}
+  else{h.position.set(s*.5,-.5+Math.sin(t*1.6+i)*.012,-1.05);h.rotation.set(0,0,0)}}
+ if(inCave){const h=vmHands[1];let a=.3;
+  if(swing>0){const k=1-Math.max(0,swing)/.26;a=k<.35?.3-1.0*(k/.35):-.7+2.6*Math.pow((k-.35)/.65,2)}
+  h.rotation.x=-a*.8;h.position.z=-1.2-Math.max(0,a-.3)*.12;
+  const l=vmHands[0];l.position.x=-.5}}
 function mine(o){
  if(level()<o.t.lv){toast('Esse minério precisa do nível '+o.t.lv);return}
- if(bestPick()<o.t.p){toast('Você precisa da '+PICKS[o.t.p].n+'. Compre na oficina.');return}
+ if(curPick()<o.t.p){toast(S.picks.includes(o.t.p)||bestPick()>=o.t.p?'Equipe uma picareta melhor (tecla R ou botão no topo). Precisa: '+PICKS[o.t.p].n:'Você precisa da '+PICKS[o.t.p].n+'. Compre na oficina.');return}
  if(oreCount()>=BAGS[S.bag].cap){toast(S.bag?'Sua bolsa está cheia. Recicle pra liberar espaço.':'Sem bolsa você só carrega 1 minério. Recicle ou compre uma bolsa na oficina.');return}
  if(t<mineCd)return;mineCd=t+.25;
  P.yaw=Math.atan2(o.x-P.p.x,o.z-P.p.z);swing=.26;
@@ -880,7 +922,7 @@ cv.addEventListener('pointercancel',e=>{if(e.pointerId===lid)lid=null});
 const keys={};
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();keys[k]=1;
  if(k===' '){e.preventDefault();if(!e.repeat)jump()}
- if(!e.repeat&&$('modal').hidden){if(k==='e'&&cur)cur.fn();if(k==='q')doGrab();if(k==='f')doAbility()}
+ if(!e.repeat&&$('modal').hidden){if(k==='e'&&cur)cur.fn();if(k==='q')doGrab();if(k==='f')doAbility();if(k==='r'&&mode==='cave')cyclePick()}
  if(k==='escape'){stopVote();close()}
  if(k.startsWith('arrow')&&$('modal').hidden)e.preventDefault()});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
@@ -892,14 +934,15 @@ function input(){let x=jx,y=jy;
   const b=gp.buttons.map(b=>b.pressed),on=i=>b[i]&&!pad[i];if(on(0))jump();if(on(2)&&cur)cur.fn();if(on(1))doGrab();if(on(3))doAbility();pad=b}}catch(e){}
  const d=Math.hypot(x,y);if(d>1){x/=d;y/=d}return[x,y]}
 // ---------- janelas
-function open(html){if(document.pointerLockElement)document.exitPointerLock();$('box').innerHTML=html;$('modal').hidden=false;$('box').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{stopVote();close()});for(const k in keys)keys[k]=0}
+function open(html){$('xbtn').hidden=false;if(document.pointerLockElement)document.exitPointerLock();$('box').innerHTML=html;$('modal').hidden=false;$('box').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{stopVote();close()});for(const k in keys)keys[k]=0}
 const desktop=matchMedia('(hover:hover) and (pointer:fine)').matches;
 function lockMouse(){if(!desktop||!P.fp||document.pointerLockElement)return;try{const q=cv.requestPointerLock();q&&q.catch&&q.catch(()=>{})}catch(e){}}
-function close(){stopVote();stopLobby();$('modal').hidden=true}
+function close(){if(!USER)return;stopVote();stopLobby();$('modal').hidden=true}
 $('xbtn').onclick=e=>{e.stopPropagation();close()};
 $('modal').addEventListener('pointerdown',e=>{if(e.target===$('modal'))close()});
 const xb='<div class="row"><button class="btn alt" data-x>Fechar</button></div>';
-function hud(){$('coins').textContent='gillo$ '+S.coins;$('volts').textContent='volts '+S.volts;$('bag').textContent=BAGS[S.bag].n+' '+oreCount()+'/'+BAGS[S.bag].cap;$('lvl').textContent='Nível '+level()+' · '+(S.xp%200)+'/200 XP';
+function hud(){{const b=$('bPick');if(b){b.hidden=mode!=='cave';b.textContent='⛏ '+PICKS[curPick()].n.replace('Picareta de ','')+' (R)'}}
+ $('coins').textContent='gillo$ '+S.coins;$('volts').textContent='volts '+S.volts;$('bag').textContent=BAGS[S.bag].n+' '+oreCount()+'/'+BAGS[S.bag].cap;$('lvl').textContent='Nível '+level()+' · '+(S.xp%200)+'/200 XP';
  const n=MIS.filter(m=>prog(m)>=m.g&&!S.claimed.includes(m.id)).length;$('bMis').textContent='Missões'+(n?' ('+n+' prontas)':'');
  let t;if(mode==='cave')t='Minere e venda na recicladora';else if(mode==='sandbox')t='Pegue barris, jogue nos dummies ou vire monstro · a área vermelha é PVP';
  else if(mode==='game')t=game&&game.role==='monster'?'Chegue perto e aperte ARRANCAR':'Fuja do monstro';
@@ -952,17 +995,51 @@ const levelPrice=()=>50+25*(level()-1);
 function uiWorkshop(){
  const card=(name,info,btn,id,off,on)=>`<div class="item${on?' on':''}"><b>${name}</b><small>${info}</small><button class="btn" data-b="${id}" ${off?'disabled':''}>${btn}</button></div>`;
  const picks=PICKS.map((p,i)=>{const own=S.picks.includes(i),ores=OT.filter(t=>t.p===i).map(t=>t.n).join(', ');
-  return card(p.n,'Quebra: '+ores,own?'Você tem':S.volts<p.p?p.p+' volts (faltam '+(p.p-S.volts)+')':'Comprar por '+p.p+' volts','p'+i,own||S.volts<p.p,own)}).join('');
+  return card(p.n,'Quebra: '+ores,own?(curPick()===i?'Equipada':'Equipar'):S.volts<p.p?p.p+' volts (faltam '+(p.p-S.volts)+')':'Comprar por '+p.p+' volts','p'+i,own?curPick()===i:S.volts<p.p,own&&curPick()===i)}).join('');
  const bags=BAGS.slice(1).map((b,k)=>{const i=k+1,own=S.bag>=i;
   return card(b.n,'Carrega '+b.cap+' minérios',own?(S.bag===i?'Em uso':'Você tem uma melhor'):S.coins<b.p?'gillo$ '+b.p+' (faltam '+(b.p-S.coins)+')':'Comprar por gillo$ '+b.p,'b'+i,own||S.coins<b.p,S.bag===i)}).join('');
  const lp=levelPrice();
  open(`<h2>Oficina</h2><p>Você tem <b>${S.volts} volts</b> e <b>gillo$ ${S.coins}</b>. Volts você ganha na recicladora.</p><h3>Picaretas</h3><div class="grid">${picks}</div><h3>Bolsas</h3><div class="grid">${bags}</div><h3>Níveis</h3><div class="grid" style="grid-template-columns:1fr">${card('Subir para o nível '+(level()+1),'Libera minérios e monstros. Fica mais caro a cada nível.',S.volts<lp?lp+' volts (faltam '+(lp-S.volts)+')':'Comprar por '+lp+' volts','l',S.volts<lp,false)}</div>${xb}`);
  $('box').querySelectorAll('[data-b]').forEach(el=>el.onclick=()=>{const id=el.dataset.b,i=+id.slice(1),y=$('box').scrollTop;
-  if(id[0]==='p'){const p=PICKS[i];if(S.picks.includes(i)||S.volts<p.p)return;S.volts-=p.p;S.picks.push(i)}
+  if(id[0]==='p'){const p=PICKS[i];if(S.picks.includes(i)){equipPick(i)}else{if(S.volts<p.p)return;S.volts-=p.p;S.picks.push(i);equipPick(i)}}
   else if(id[0]==='b'){const b=BAGS[i];if(S.bag>=i||S.coins<b.p)return;S.coins-=b.p;S.bag=i}
   else{const c=levelPrice();if(S.volts<c)return;S.volts-=c;addXP(200)}
   save();hud();refreshOres();sfx('win');uiWorkshop();$('box').scrollTop=y})}
-open(`<h2>Gorilla Gillo</h2><p>Ande com o <b>analógico</b> (ou WASD), arraste a tela pra girar a câmera e toque em PULAR (ou espaço). Perto de algo aparece um botão amarelo (ou tecla E).</p><p>Sendo monstro: <b>ARRANCAR</b> (tecla Q) e a habilidade do monstro (tecla F).</p><div class="row"><button class="btn" data-x>Jogar</button></div>`);
+async function hashPw(n,p,salt){const str=salt+'|'+n+'|'+p;
+ try{if(crypto&&crypto.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(str));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}}catch(e){}
+ let h1=5381,h2=52711;for(let i=0;i<str.length;i++){h1=(h1*33)^str.charCodeAt(i);h2=(h2*31+str.charCodeAt(i))|0}return'f'+(h1>>>0).toString(16)+(h2>>>0).toString(16)}
+const newSalt=()=>Math.random().toString(36).slice(2)+Date.now().toString(36);
+function uiAuth(tab,msg){
+ const reg=tab==='reg';
+ open(`<h2>Gorilla Gillo</h2><div class="row" style="margin:6px 0 12px"><button class="btn" id="aTabL" style="${reg?'opacity:.55':''}">Entrar</button><button class="btn" id="aTabR" style="${reg?'':'opacity:.55'}">Criar conta</button></div>
+ <p id="aMsg">${msg||(reg?'Escolha um nome e uma senha para criar sua conta.':'Digite seu nome e senha para entrar.')}</p>
+ <label class="opt" for="aName"><span>Nome</span><input id="aName" maxlength="16" autocomplete="username" placeholder="seu nome"></label>
+ <label class="opt" for="aPw"><span>Senha</span><input id="aPw" type="password" maxlength="40" autocomplete="${reg?'new-password':'current-password'}" placeholder="sua senha"></label>
+ ${reg?'<label class="opt" for="aPw2"><span>Repetir senha</span><input id="aPw2" type="password" maxlength="40" autocomplete="new-password" placeholder="repita a senha"></label>':''}
+ <div class="row" style="margin-top:12px"><button class="btn" id="aGo">${reg?'Criar conta e jogar':'Entrar'}</button></div>`);
+ $('xbtn').hidden=true;
+ for(const id of['aName','aPw','aPw2']){const e=$(id);if(e){e.style.cssText='font:inherit;font-size:16px;color:var(--fg);background:#0e2317;border:2px solid var(--line);border-radius:14px;padding:10px 12px;width:100%;box-sizing:border-box;-webkit-user-select:text;user-select:text';e.addEventListener('keydown',ev=>{ev.stopPropagation();if(ev.key==='Enter')$('aGo').click()})}}
+ $('aTabL').onclick=()=>uiAuth('log');$('aTabR').onclick=()=>uiAuth('reg');
+ const say=m=>{$('aMsg').textContent=m;$('aMsg').style.color='#ffb4a8'};
+ $('aGo').onclick=async()=>{
+  const n=$('aName').value.replace(/\s+/g,' ').trim(),p=$('aPw').value,k=n.toLowerCase();
+  if(n.length<2)return say('O nome precisa ter pelo menos 2 letras.');
+  if(!p)return say('Digite a senha.');
+  const A=accs();
+  if(reg){
+   if(p.length<4)return say('A senha precisa ter pelo menos 4 caracteres.');
+   if(p!==$('aPw2').value)return say('As senhas não são iguais.');
+   if(A[k])return say('Esse nome já existe. Escolha outro ou entre na conta.');
+   const salt=newSalt();A[k]={n,salt,h:await hashPw(k,p,salt)};
+   const old=lsGet('gillo1');if(!Object.keys(accs()).length&&old&&!lsGet('gillo1_u_'+k))lsSet('gillo1_u_'+k,old);
+   lsSet('gillo_acc',JSON.stringify(A));
+  }else{
+   const a=A[k];if(!a||a.h!==await hashPw(k,p,a.salt))return say('Nome ou senha incorretos.');
+  }
+  lsSet('gillo_sess',k);location.reload()}}
+$('bAcc').onclick=()=>{$('bAcc').blur();open(`<h2>Sua conta</h2><p>Você está jogando como <b>${(accs()[USER]||{}).n||USER}</b>. Seu progresso fica salvo nesta conta.</p><div class="row"><button class="btn" id="aOut">Sair da conta</button><button class="btn" data-x>Voltar</button></div>`);
+ $('aOut').onclick=()=>{try{localStorage.removeItem('gillo_sess')}catch(e){}location.reload()}};
+if(!USER){uiAuth(Object.keys(accs()).length?'log':'reg')}else{open(`<h2>Gorilla Gillo</h2><p>Ande com o <b>analógico</b> (ou WASD), arraste a tela pra girar a câmera e toque em PULAR (ou espaço). Perto de algo aparece um botão amarelo (ou tecla E).</p><p>Sendo monstro: <b>ARRANCAR</b> (tecla Q) e a habilidade do monstro (tecla F).</p><div class="row"><button class="btn" data-x>Jogar</button></div>`);}
 go('hub');
 // ================= ONLINE (Firebase Realtime Database, via REST + streaming)
 // Se quiser deixar o link da sua database fixo no APK, cole entre as aspas:
@@ -1238,7 +1315,7 @@ function loop(now){requestAnimationFrame(loop);
  else{me.rotation.x=Math.max(-1.45,me.rotation.x-3*dt);me.position.y=Math.max(0,me.position.y-5*dt)}
  me.visible=!asMonster&&!P.fp;
  if(asMonster){asMonster.g.position.copy(P.p);asMonster.g.rotation.y=P.yaw;asMonster.g.userData.pose(t,sp/4,meAtt.busy>0||!!held||dash>0,false);asMonster.g.visible=!P.fp&&P.alive}
- stepMineAnim(dt);
+ stepMineAnim(dt);stepVM(dt,t,sp);
  if(!paused){stepFx(dt);cdGrab=Math.max(0,cdGrab-dt);cdAb=Math.max(0,cdAb-dt);sprint-=dt;
   if(dash>0){dash-=dt;for(const a of actors)if(a.alive&&!a.held&&Math.hypot(a.x-P.p.x,a.z-P.p.z)<2.4)kill(a);
    if(P.alive&&inPvp(P.p.x,P.p.z))for(const r of pvpTargets()){const o=r.root.position;if(Math.hypot(o.x-P.p.x,o.z-P.p.z)<2.4)hitRemote(r,'h')}}
