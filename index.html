@@ -861,7 +861,7 @@ cyl(.9,1.1,1.1,M(0x394a56),SX+7,.55,-17,sand);cyl(.7,.7,.35,M(0x2b8cff,{emissive
 label('RESPAWNAR BARRIS',6,SX+7,3.2,-17,0,sand);
 act(SX+7,-15.5,3,'Respawnar barris',()=>respawnBarrels(),()=>mode==='sandbox'&&!held);
 // ---- zona PVP
-const PZ={x:SX,z:29,h:11};
+const PZ={x:SX,z:25,h:19};
 function inPvp(x,z){return Math.abs(x-PZ.x)<PZ.h&&Math.abs(z-PZ.z)<PZ.h}
 (()=>{const fl=new T.Mesh(new T.PlaneGeometry(PZ.h*2,PZ.h*2),B(0xe63946,{transparent:true,opacity:.24,depthWrite:false}));
  fl.rotation.x=-PI/2;fl.position.set(PZ.x,.05,PZ.z);sand.add(fl);
@@ -879,7 +879,7 @@ function pvpDie(){if(mode!=='sandbox'||!P.alive)return;
  dropHeldBarrel();P.alive=false;pvpT=3.5;player.held=null;pvpStun=0;dash=0;
  if(asMonster)burst(P.p.x,2,P.p.z,0xc4000c,30,.2,10);else popHead({g:me,alive:true});
  flash();sfx('rip');toast('Você foi eliminado na zona PVP!');netT=0}
-function pvpRespawn(){P.alive=true;rebuildMe();place(SX-14+Math.random()*28,5+Math.random()*12,PI);cdGrab=cdAb=cdRun=runM=0;pvpIn=false;toast('Você voltou!');netT=0}
+function pvpRespawn(){P.alive=true;rebuildMe();place(SX-14+Math.random()*28,-11+Math.random()*9,0);cdGrab=cdAb=cdRun=runM=0;pvpIn=false;toast('Você voltou!');netT=0}
 function pvpGrabbed(r){player.held={t:.95,pid:r.pid};flash();sfx('roar');toast('Um monstro te pegou!')}
 function hitRemote(r,type){const n=performance.now();if(n-(r.hitAt||0)<700)return;r.hitAt=n;netEv(type,r.pid)}
 function pvpTargets(){const out=[];if(mode!=='sandbox')return out;
@@ -938,8 +938,92 @@ function beMonster(on,k){if(asMonster)scene.remove(asMonster.g);asMonster=null;
  add('Respawnar barris',()=>respawnBarrels());
  add('Limpar barris',()=>{for(const b of [...barrels])removeBarrel(b);netEv('z')})})();
 const grabBarrel={txt:'',fn:null};
-function startSandbox(){go('sandbox');place(SX-14+Math.random()*28,5+Math.random()*12,PI);spawnDummies();
+function startSandbox(){go('sandbox');place(SX-14+Math.random()*28,-11+Math.random()*9,0);spawnDummies();
  pvpT=0;pvpStun=0;pvpIn=false;spawnLayout()}
+// ================= DECORAÇÃO NORMAL (o ano todo)
+const DM={wood:M(0x8b5a2b),dark:M(0x4a2f17),metal:M(0x6b737a),black:M(0x1d1f24),white:M(0xf2f2ee),leaf:M(0x2f8f3a),leaf2:M(0x47a84a),pot:M(0xb5562f),red:M(0xc8392f),blue:M(0x2d6cdf),yellow:M(0xffc933),stone:M(0x8a8f93,{flatShading:true}),bone:M(0xe6dfc8),glow:B(0xfff2b0)};
+const dg=(p,x,z,ry=0)=>{const g=new T.Group();g.position.set(x,0,z);g.rotation.y=ry;p.add(g);return g};
+const PROP={
+ planta:g=>{cyl(.45,.34,.7,DM.pot,0,.35,0,g,12);ball(.55,DM.leaf,0,1.1,0,g);ball(.38,DM.leaf2,.25,1.55,.1,g);ball(.32,DM.leaf,-.22,1.5,-.1,g)},
+ banco:g=>{box(2.6,.18,.8,DM.wood,0,.62,0,g);box(2.6,.6,.14,DM.wood,0,1.1,-.34,g);for(const s of[-1,1])box(.16,.6,.7,DM.black,s*1.1,.3,0,g)},
+ lixeira:g=>{cyl(.42,.36,1,DM.blue,0,.5,0,g,14);cyl(.46,.46,.12,DM.black,0,1.05,0,g,14)},
+ poste:g=>{cyl(.1,.14,4,DM.black,0,2,0,g,8);box(.55,.55,.55,DM.glow,0,4.2,0,g);cone(.55,.3,DM.black,0,4.62,0,g,4)},
+ flores:g=>{box(2.4,.35,1,DM.dark,0,.17,0,g);for(let i=0;i<7;i++){const x=-.9+i*.3,z=i%2?.2:-.2;cyl(.03,.03,.45,DM.leaf,x,.55,z,g,5);ball(.15,[DM.red,DM.yellow,DM.white][i%3],x,.82,z,g)}},
+ pedras:g=>{mesh(new T.DodecahedronGeometry(.8),DM.stone,0,.45,0,g);mesh(new T.DodecahedronGeometry(.45),DM.stone,.85,.25,.3,g)},
+ caixas:g=>{box(1.2,1.2,1.2,DM.wood,0,.6,0,g);box(1.24,.14,1.24,DM.dark,0,.6,0,g);const b=box(.8,.8,.8,DM.wood,.1,1.6,0,g);b.rotation.y=.5},
+ pneus:g=>{for(let i=0;i<3;i++)mesh(new T.TorusGeometry(.6,.24,8,18),DM.black,0,.24+i*.46,0,g).rotation.x=PI/2},
+ cone:g=>{box(.8,.1,.8,DM.black,0,.05,0,g);cone(.32,1,M(0xff7a1a),0,.6,0,g,12);cyl(.18,.22,.14,DM.white,0,.62,0,g,12)},
+ bandeira:g=>{cyl(.08,.08,5,DM.metal,0,2.5,0,g,8);box(1.5,.85,.06,DM.red,.8,4.5,0,g)},
+ quadro:g=>{box(2.2,1.6,.12,DM.dark,0,3,.06,g);box(1.9,1.3,.06,M(0x8fd0ff),0,3,.13,g);cone(.5,.6,DM.leaf,-.35,2.68,.17,g,3).scale.z=.1;ball(.17,DM.yellow,.5,3.3,.15,g).scale.z=.3},
+ // parede dos mapas (z=0 é a parede, +z é pra dentro da sala)
+ tomada:g=>{box(.9,1.2,.16,DM.metal,0,1.4,.08,g);box(.12,.3,.05,DM.black,-.18,1.4,.18,g);box(.12,.3,.05,DM.black,.18,1.4,.18,g);box(.1,2.4,.1,DM.black,0,3.2,.08,g)},
+ lousa:g=>{box(3.2,1.8,.1,DM.wood,0,2.4,.05,g);box(2.9,1.5,.06,M(0x1f4d38),0,2.4,.12,g);box(1.2,.06,.02,DM.white,-.4,2.7,.16,g);box(1.7,.06,.02,DM.white,-.15,2.35,.16,g);box(2.9,.1,.2,DM.wood,0,1.55,.15,g)},
+ armario:g=>{for(let i=-1;i<2;i++){box(.82,2.6,.45,[DM.blue,DM.red,DM.yellow][i+1],i*.86,1.3,.23,g);box(.5,.06,.02,DM.black,i*.86,2.2,.47,g);box(.08,.25,.06,DM.black,i*.86+.25,1.4,.48,g)}},
+ relogio:g=>{cyl(.6,.6,.14,DM.black,0,3.4,.07,g,24).rotation.x=PI/2;cyl(.5,.5,.04,DM.white,0,3.4,.16,g,24).rotation.x=PI/2;box(.06,.36,.02,DM.black,0,3.55,.2,g);box(.28,.06,.02,DM.black,.11,3.4,.2,g)},
+ canos:g=>{for(const [y,m] of[[1.2,DM.red],[2.1,DM.metal],[4.6,DM.yellow]])cyl(.17,.17,4,m,0,y,.22,g,10).rotation.z=PI/2;mesh(new T.TorusGeometry(.3,.07,8,18),DM.red,.8,1.2,.45,g)},
+ tambores:g=>{for(const x of[-.55,.55]){cyl(.45,.45,1.3,x<0?DM.yellow:DM.blue,x,.65,.47,g,14);cyl(.47,.47,.1,DM.black,x,.9,.47,g,14)}},
+ estalagmite:g=>{cone(.55,2.2,DM.stone,0,1.1,.4,g,7);cone(.35,1.2,DM.stone,.8,.6,.35,g,7);cone(.3,.9,DM.stone,-.7,.45,.3,g,7)},
+ cogumelos:g=>{for(const [x,h,r] of[[0,1,.5],[.7,.55,.3],[-.6,.7,.35]]){cyl(.11,.15,h,DM.bone,x,h/2,.45,g,8);mesh(new T.SphereGeometry(r,14,8,0,6.3,0,1.6),DM.red,x,h,.45,g)}},
+ cristais:g=>{const m=B(0x9d7bff);for(const [x,h,a] of[[0,1.5,0],[.5,1,-.4],[-.45,.9,.45]]){const c=mesh(new T.OctahedronGeometry(.3),m,x,h*.45,.4,g);c.scale.y=h*1.6;c.rotation.z=a}},
+ ossos:g=>{ball(.32,DM.bone,0,.32,.45,g);for(const s of[-1,1])ball(.08,DM.black,s*.12,.36,.73,g);for(const a of[.5,-.5]){const c=cyl(.07,.07,1.3,DM.bone,.75,.12,.45,g,6);c.rotation.z=PI/2;c.rotation.y=a}},
+ tocha:g=>{box(.14,.9,.14,DM.dark,0,2.2,.2,g);ball(.2,B(0xffa024),0,2.82,.22,g);cone(.14,.4,B(0xffe066),0,3.1,.22,g,8)},
+ carrinho:g=>{box(2,1,1.3,DM.metal,0,.85,0,g);box(1.8,.2,1.1,DM.black,0,1.36,0,g);for(let i=0;i<5;i++)mesh(new T.DodecahedronGeometry(.34),DM.stone,-.7+i*.35,1.55,(i%2-.5)*.4,g);for(const x of[-.65,.65])for(const z of[-.7,.7])cyl(.3,.3,.14,DM.black,x,.3,z,g,12).rotation.x=PI/2},
+ escora:g=>{for(const s of[-1,1])box(.4,4.4,.4,DM.wood,s*1.8,2.2,0,g);box(4.4,.45,.5,DM.wood,0,4.5,0,g)},
+};
+// coloca uma peça só se não encostar em parede, objeto ou ponto de interação
+function place3(p,kind,x,z,ry,r,solid){
+ if(solids.some(s=>x+r>s.x0&&x-r<s.x1&&z+r>s.z0&&z-r<s.z1))return false;
+ if(acts.some(a=>Math.hypot(a.x-x,a.z-z)<a.r+r*.5))return false;
+ PROP[kind](dg(p,x,z,ry));if(solid)rect(x,z,r*1.6,r*1.6,solid);return true}
+// ---- instalação (dentro e fora)
+{const h=hub;
+ for(const [x,z] of[[-13,-19.2],[13.2,-19.2],[-12.9,-40.8],[13,-35],[-64.8,-19.2],[-64.8,-52.8],[-15.2,-52.8],[-15.2,-19.2],[15.2,-19.2],[46.8,-19.2],[46.8,-33],[15.2,-35],[-8.8,-56.8],[8.8,-56.8],[-8.8,-43.6],[8.8,-43.6]])place3(h,'planta',x,z,0,.55,1.2);
+ for(const [x,z,ry] of[[-13,-35.5,PI/2],[-58,-19.4,PI],[-24,-19.4,PI],[22,-19.4,PI],[41,-19.4,PI]])place3(h,'banco',x,z,ry,1.3,0);
+ for(const [x,z] of[[-12.9,-27],[12.9,-33.5],[-16,-33.5],[16,-26]])place3(h,'lixeira',x,z,0,.45,1);
+ for(const [x,z,ry] of[[-7,-18.3,PI],[-65.6,-23,PI/2],[-48,-53.65,0],[-31,-53.65,0],[25,-18.3,PI],[37,-18.3,PI],[-9.65,-50,PI/2],[9.65,-50,-PI/2]]){const g=dg(h,x,z,ry);PROP.quadro(g);g.position.y=1}
+ for(const [x,z,r,c] of[[0,-29,5,0xb23a48],[0,-50,3.6,0x2d6cdf],[-40,-36,3.4,0x2f8f5b]]){const m=mesh(new T.CircleGeometry(r,40),M(c),x,.135,z,h);m.rotation.x=-PI/2;m.castShadow=false}
+ for(const z of[-14,-2,8])for(const s of[-1,1])place3(h,'poste',s*9.5,z,0,.3,4);
+ for(const [x,z] of[[13,13],[25,10],[21,26],[34,31]])place3(h,'poste',x,z,0,.3,4);
+ for(const [x,z,ry] of[[-10,3,PI/2],[10,-8,-PI/2]])place3(h,'banco',x,z,ry,1.4,.8);
+ for(const [x,z] of[[-20,-12],[-32,-12],[-44,-12],[-56,-12],[18,-12],[30,-12],[42,-12]])place3(h,'flores',x,z,0,1.2,.5);
+ for(const [x,z] of[[-24,6],[-34,22],[-6,26],[16,-4],[-46,4],[8,36],[-52,30],[28,44]])place3(h,'pedras',x,z,x,1,.9);
+}
+// ---- sandbox: tudo na borda, longe da zona PVP e dos botões
+{const add=(k,x,z,ry,r,s)=>place3(sand,k,SX+x,z,ry,r,s);
+ for(const x of[-42,42])for(const z of[-42,42]){add('bandeira',x,z,0,.4,5);add('caixas',x*.93,z,.3,.9,2)}
+ for(const z of[-28,-10,10,28]){add('planta',-43,z,0,.55,1.4);add('planta',43,z,0,.55,1.4)}
+ for(const z of[-19,1,19]){add('banco',-43,z,PI/2,1.3,.8);add('banco',43,z,-PI/2,1.3,.8)}
+ for(const x of[-30,-10,10,30])add('poste',x,-43.5,0,.3,4);
+ for(const x of[-30,30]){add('pneus',x,-36,0,.85,1.4);add('pneus',x,36,0,.85,1.4)}
+ for(const x of[-24,24])for(const z of[8,25,42])add('cone',x,z,0,.4,0);
+ for(const x of[-34,34]){add('caixas',x,15,.6,.9,2);add('lixeira',x,-5,0,.45,1)}
+}
+// ---- cavernas
+{const rr=mulberry(7021);
+ AREAS.forEach((A,ai)=>{
+  const dl=[[CX-(CR-3),A.z]];if(ai===0)for(const an of[-1.3,-.78,-.26,.26,.78,1.3])dl.push([CX+Math.cos(an)*(CR-3),Math.sin(an)*(CR-3)]);
+  const put=(k,x,z,ry,r,s)=>{if(dl.some(([a,b])=>Math.hypot(a-x,b-z)<8)||ores.some(o=>Math.hypot(o.x-x,o.z-z)<r+2.6))return false;return place3(A.g,k,x,z,ry,r,s)};
+  const kinds=['tocha','caixas','estalagmite','carrinho','ossos','escora','cristais','pedras'];
+  for(let i=0;i<34;i++){const a=i/34*6.283+rr()*.08,k=kinds[i%kinds.length],d=CR-(k==='escora'?9:5)-rr()*3,x=CX+Math.cos(a)*d,z=A.z+Math.sin(a)*d,ry=-a-PI/2;
+   if(k==='tocha'){if(put('caixas',x,z,ry,.9,2)){const g=dg(A.g,x,z,ry);PROP.tocha(g);g.position.y=.3}}
+   else put(k,x,z,ry,k==='escora'?2.2:k==='carrinho'?1.2:1,k==='escora'||k==='ossos'?0:1.5)}
+  // trilho do carrinho saindo da entrada
+  for(let i=0;i<22;i++)box(.3,.08,2,DM.dark,CX-44+i*1.6,.05,A.z+7,A.g);
+  for(const s of[-.6,.6])box(35,.12,.14,DM.metal,CX-27.2,.12,A.z+7+s,A.g);
+ })}
+// ---- mapas do Seja o Monstro: enfeites encostados nas paredes (não fecham caminho)
+const MDEC={backrooms:['quadro','tomada','planta','relogio','lixeira'],escola:['lousa','armario','relogio','quadro','lixeira','planta'],planta:['canos','tambores','tomada','caixas','cone'],cavernas:['estalagmite','cogumelos','cristais','ossos','tocha']};
+const MSIGN={backrooms:['SAÍDA →','NÍVEL 0'],escola:['SILÊNCIO','BIBLIOTECA','SALA 7'],planta:['PERIGO','SETOR B','USE CAPACETE'],cavernas:[]};
+function decorMap(k){const rr=mulberry(openCells.length*31+k.length),faces=[];
+ for(const [i,j] of openCells)for(const [dx,dz] of[[1,0],[-1,0],[0,1],[0,-1]])if(grid[j+dz]&&grid[j+dz][i+dx]===1)faces.push([i,j,dx,dz]);
+ for(let n=faces.length-1;n>0;n--){const m=rr()*(n+1)|0;[faces[n],faces[m]]=[faces[m],faces[n]]}
+ const used=[],L=MDEC[k],S2=MSIGN[k];
+ for(const [i,j,dx,dz] of faces){if(used.length>=170)break;if(used.some(([a,b])=>Math.abs(a-i)+Math.abs(b-j)<2))continue;used.push([i,j]);
+  const [cx,cz]=cw(i,j),g=dg(mapG,cx+dx*CS/2,cz+dz*CS/2,Math.atan2(-dx,-dz)),n=used.length;g.scale.set(1.15,1.15,1);
+  if(S2.length&&n%8===0)label(S2[(n/8|0)%S2.length],2.6,0,2.9,.06,0,g,k==='planta'?'#ffc400':'#1d5c3a',k==='planta'?'#1d1d24':'#ffffff');
+  else{const kind=L[n%L.length],p=dg(g,0,0);PROP[kind](p);
+   if(kind==='planta'||kind==='lixeira'||kind==='caixas'||kind==='cone')p.position.z=kind==='caixas'?.65:.5}}
+ mapG.traverse(o=>{if(o.isMesh)o.castShadow=false})}
 // ================= MAPAS (grade)
 const CS=4,MX=1000,GN=51,COLS=['#ff6fae','#ff8c42','#ffcf33','#35b7ff','#c084fc','#2ecc71','#e63946','#1abc9c'];
 const MAPS={
@@ -996,6 +1080,7 @@ function buildMap(k,rng){const m=MAPS[k],r=rng||(()=>Math.random());
  const lights=[];for(let n=0;n<70;n++){const [x,z]=openCells[r()*openCells.length|0],[a,b]=cw(x,z);lights.push([a,b])}
  for(const [a,b] of lights){if(m.rock){mesh(new T.OctahedronGeometry(.6),B([0x7df9ff,0xc084fc,0xffb347][r()*3|0],{fog:false}),a,.6,b,mapG).scale.y=1.8}
   else{const p=mesh(new T.PlaneGeometry(2.4,1),B(0xfffde0),a,m.h-.05,b,mapG);p.rotation.x=PI/2;p.castShadow=false}}
+ decorMap(k);
 }
 function freeMapPos(farX,farZ,min){for(let n=0;n<300;n++){const [i,j]=openCells[Math.random()*openCells.length|0],[x,z]=cw(i,j);if(farX==null||Math.hypot(x-farX,z-farZ)>min)return[x,z]}return cw(...openCells[0])}
 function field(x,z){const [si,sj]=cellAt(x,z),D=new Int16Array(GN*GN).fill(-1);if(solidCell(si,sj))return D;
@@ -1142,7 +1227,7 @@ document.addEventListener('contextmenu',e=>{if(P.fp&&(document.pointerLockElemen
 function collide(){const r=.7;
  if(mode==='game'){const [ci,cj]=cellAt(P.p.x,P.p.z);
   for(let j=cj-1;j<=cj+1;j++)for(let i=ci-1;i<=ci+1;i++){if(!solidCell(i,j))continue;push(MX+i*CS,MX+i*CS+CS,j*CS,j*CS+CS,r)}return}
- if(mode==='sandbox'){P.p.x=Math.max(SX-44.2,Math.min(SX+44.2,P.p.x));P.p.z=Math.max(-44.2,Math.min(44.2,P.p.z));return}
+ if(mode==='sandbox'){P.p.x=Math.max(SX-44.2,Math.min(SX+44.2,P.p.x));P.p.z=Math.max(-44.2,Math.min(44.2,P.p.z));for(const s of solids)if(s.x0<SX+50&&P.p.y<s.h-.35)push(s.x0,s.x1,s.z0,s.z1,r);return}
  if(!(flyOn&&mode==='hub'))for(const s of solids){if(P.p.y>=s.h-.35)continue;push(s.x0,s.x1,s.z0,s.z1,r)}
  const cx=mode==='cave'?CX:0,cz=mode==='cave'?AREAS[area].z:0,lim=mode==='cave'?CR:110;
  const dx=P.p.x-cx,dz=P.p.z-cz,d=Math.hypot(dx,dz);if(d>lim){P.p.x=cx+dx/d*lim;P.p.z=cz+dz/d*lim}}
