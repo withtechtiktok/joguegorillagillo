@@ -29,7 +29,7 @@ button:focus-visible{outline:3px solid var(--acc)}
 #acts{position:fixed;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(22px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:auto auto;gap:10px;justify-items:end;align-items:end}
 .big{width:80px;height:80px;border-radius:50%;border:3px solid #ffffff66;background:#2f8f5bdd;font-weight:700;font-size:11px;padding:4px;touch-action:none}
 #use{grid-column:1/3;width:auto;height:auto;min-height:50px;border-radius:999px;padding:9px 16px;background:var(--acc);color:#1b2b10;border:0;max-width:220px;font-size:14px}
-#grab{background:#b3261edd}#abil{background:#6d28d9dd}
+#run{background:#c2620edd}#grab{background:#b3261edd}#abil{background:#6d28d9dd}
 #jump{grid-column:2}
 #toast{position:fixed;left:50%;top:30%;transform:translateX(-50%);background:var(--acc);color:#1b2b10;font-weight:700;border-radius:16px;padding:10px 18px;text-align:center;width:max-content;max-width:84%;pointer-events:none;opacity:0;transition:opacity .25s}
 #flash{position:fixed;inset:0;background:radial-gradient(transparent 40%,#a00000cc);pointer-events:none;opacity:0;transition:opacity .4s}
@@ -98,6 +98,7 @@ button:focus-visible{outline:3px solid var(--acc)}
  <button class="btn" id="use" hidden></button>
  <button class="big" id="grab" hidden>ARRANCAR</button>
  <button class="big" id="abil" hidden></button>
+ <button class="big" id="run" hidden>CORRER</button>
  <button class="big" id="fDn" hidden>DESCER</button>
   <button class="big" id="jump">PULAR</button>
 </div>
@@ -201,21 +202,34 @@ const HATS={
  oculos:{n:'Óculos escuros',p:150,s:'r',f:g=>{const m=M(0x0b0b0e);box(.34,.22,.08,m,-.27,.2,.79,g);box(.34,.22,.08,m,.27,.2,.79,g);box(.24,.06,.06,m,0,.25,.8,g)}},
  bigode:{n:'Bigode',p:120,s:'r',f:g=>{const m=M(0x3a2013);for(const s of[-1,1]){const b=box(.32,.1,.1,m,s*.17,-.17,.87,g);b.rotation.z=-s*.35}}},
  fone:{n:'Fone de ouvido',p:280,s:'r',f:g=>{mesh(new T.TorusGeometry(.83,.06,8,30,PI),M(0x222831),0,.05,0,g);for(const s of[-1,1]){const c=cyl(.22,.22,.18,M(0x00c2a8),s*.84,.05,0,g);c.rotation.z=1.57}}},
- gravata:{n:'Gravata borboleta',p:90,s:'r',f:g=>{const m=M(0xff3d81);for(const s of[-1,1]){const c=cone(.16,.3,m,s*.17,-.72,.66,g);c.rotation.z=s*1.57}ball(.09,m,0,-.72,.68,g)}},
+ gravata:{n:'Gravata borboleta',p:90,s:'n',f:g=>{const m=M(0xff3d81);for(const s of[-1,1]){const c=cone(.16,.3,m,s*.17,-.72,.66,g);c.rotation.z=s*1.57}ball(.09,m,0,-.72,.68,g)}},
  gorro:{n:'Gorro de Papai Noel',p:150,s:'h',x:1,f:g=>{const rd=M(0xd42a2a),w=M(0xf7f7f7);cyl(.64,.68,.2,w,0,.68,0,g,24);const c=cone(.58,1.15,rd,-.12,1.2,0,g,24);c.rotation.z=.3;ball(.15,w,-.3,1.74,0,g)}},
  rena:{n:'Chifres de rena',p:180,s:'h',x:1,f:g=>{const m=M(0x7a4a24);for(const s of[-1,1]){const a=cyl(.07,.09,.95,m,s*.5,1.05,0,g,8);a.rotation.z=-s*.35;const b=cyl(.05,.06,.5,m,s*.78,1.3,0,g,8);b.rotation.z=-s*1;const c=cyl(.05,.06,.42,m,s*.62,1.55,0,g,8);c.rotation.z=-s*.55}}},
  pinheiro:{n:'Árvore de Natal',p:300,s:'h',x:1,f:g=>{const v=M(0x1f8a3c);cone(.66,.62,v,0,.98,0,g,16);cone(.52,.56,v,0,1.4,0,g,16);cone(.38,.5,v,0,1.78,0,g,16);ball(.13,B(0xffe34d),0,2.1,0,g);
   [[.8,.66,.62,1.29],[1.25,.52,.56,1.68],[1.62,.38,.5,2.03]].forEach(([y,R,h,ty],j)=>{for(let i=0;i<3;i++){const a=i*2.09+j*1.1,r=R*(ty-y)/h*.98;ball(.065,B([0xff3d3d,0x35b7ff,0xffd23f][(i+j)%3]),Math.cos(a)*r,y,Math.sin(a)*r,g)}})}},
- cachecol:{n:'Cachecol natalino',p:160,s:'r',x:1,f:g=>{const rd=M(0xd42a2a),w=M(0xf7f7f7);const t=mesh(new T.TorusGeometry(.98,.17,12,32),rd,0,-.66,.05,g);t.rotation.x=PI/2;box(.3,.78,.12,rd,.42,-1.05,.74,g);box(.31,.12,.13,w,.42,-.92,.745,g);box(.31,.12,.13,w,.42,-1.2,.745,g)}},
+ cachecol:{n:'Cachecol natalino',p:160,s:'n',x:1,f:g=>{const rd=M(0xd42a2a),w=M(0xf7f7f7);const t=mesh(new T.TorusGeometry(.98,.17,12,32),rd,0,-.66,.05,g);t.rotation.x=PI/2;box(.3,.78,.12,rd,.42,-1.05,.74,g);box(.31,.12,.13,w,.42,-.92,.745,g);box(.31,.12,.13,w,.42,-1.2,.745,g)}},
  nariz:{n:'Nariz de rena',p:90,s:'r',x:1,f:g=>{ball(.16,M(0xff2222,{emissive:0x771111}),0,-.06,.9,g)}},
- luzes:{n:'Pisca-pisca',p:220,s:'r',x:1,f:g=>{const w=mesh(new T.TorusGeometry(1,.03,6,40),M(0x1d3b24),0,-.62,.05,g);w.rotation.x=PI/2;const cs=[0xff3d3d,0x35e06f,0xffd23f,0x35b7ff];for(let i=0;i<16;i++){const a=i/16*6.283;ball(.075,B(cs[i%4]),Math.cos(a),-.62+Math.sin(i*1.7)*.04,Math.sin(a)+.05,g)}}},
+ luzes:{n:'Pisca-pisca',p:220,s:'n',x:1,f:g=>{const w=mesh(new T.TorusGeometry(1,.03,6,40),M(0x1d3b24),0,-.62,.05,g);w.rotation.x=PI/2;const cs=[0xff3d3d,0x35e06f,0xffd23f,0x35b7ff];for(let i=0;i<16;i++){const a=i/16*6.283;ball(.075,B(cs[i%4]),Math.cos(a),-.62+Math.sin(i*1.7)*.04,Math.sin(a)+.05,g)}}},
  festa:{n:'Chapéu de festa',p:100,s:'h',x:2,f:g=>{const c=cone(.4,.95,M(0x2b59ff),0,1.18,0,g,24);ball(.13,B(0xffd23f),0,1.72,0,g);for(const [y,r] of[[.9,.33],[1.18,.21]]){const t=mesh(new T.TorusGeometry(r,.04,8,28),M(0xffd23f),0,y,0,g);t.rotation.x=PI/2}}},
  cartola27:{n:'Cartola 2027',p:320,s:'h',x:2,f:g=>{const w=M(0xf7f7f7),au=M(0xffc400,{emissive:0x664400});cyl(.64,.64,.07,au,0,.66,0,g,24);cyl(.42,.42,.62,w,0,.99,0,g,24);cyl(.44,.44,.15,au,0,.78,0,g,24);label('2027',.72,0,1.1,.45,0,g,'#ffc400','#1d1d24')}},
  fogos:{n:'Tiara de fogos',p:260,s:'h',x:2,f:g=>{const t=mesh(new T.TorusGeometry(.8,.045,8,30,PI),M(0xc9d1d9),0,.05,0,g);[[-.45,1.35,0xff3d81],[0,1.62,0xffd23f],[.45,1.35,0x35b7ff]].forEach(([x,y,c])=>{const st=cyl(.02,.02,y-.7,M(0xc9d1d9),x,(y+.7)/2,0,g,6);ball(.09,B(c),x,y,0,g);for(let i=0;i<8;i++){const a=i*PI/4;ball(.045,B(c),x+Math.cos(a)*.22,y+Math.sin(a)*.22,0,g)}})}},
  oculos27:{n:'Óculos 2027',p:200,s:'r',x:2,f:g=>{const m=M(0xffc400,{emissive:0x664400});for(const s of[-1,1]){const t=mesh(new T.TorusGeometry(.19,.05,8,24),m,s*.25,.2,.8,g)}box(.14,.06,.06,m,0,.22,.82,g);label('2027',.8,0,.47,.78,0,g,'#1d1d24','#ffd23f')}},
- colar:{n:'Colar de flores brancas',p:140,s:'r',x:2,f:g=>{for(let i=0;i<20;i++){const a=i/20*6.283;ball(.13,M(i%4?0xffffff:0xffe135),Math.cos(a)*.98,-.66-Math.max(0,Math.sin(a))*.16,Math.sin(a)*.98+.05,g)}}},
+ colar:{n:'Colar de flores brancas',p:140,s:'n',x:2,f:g=>{for(let i=0;i<20;i++){const a=i/20*6.283;ball(.13,M(i%4?0xffffff:0xffe135),Math.cos(a)*.98,-.66-Math.max(0,Math.sin(a))*.16,Math.sin(a)*.98+.05,g)}}},
  sogra:{n:'Língua de sogra',p:110,s:'r',x:2,f:g=>{const a=cyl(.07,.07,.7,M(0xff3d81),0,-.22,1.17,g,10);a.rotation.x=PI/2;const t=mesh(new T.TorusGeometry(.17,.07,8,20,5),M(0x35e06f),0,-.22,1.62,g);t.rotation.y=PI/2}},
+ camgillo:{n:'Camiseta I ❤ Gorilla Gillo',p:200,s:'t',f:(g,u)=>{camisa(g,u,0xf7f7f7);estampa(g,c=>{c.fillStyle='#14100e';c.textBaseline='middle';c.textAlign='center';c.font='700 80px Fredoka,sans-serif';c.fillText('I',140,50);coracao(c,256,48,46);c.fillText('GORILLA',256,132,400);c.fillText('GILLO',256,212)})}},
+ cambanana:{n:'Camiseta banana',p:160,s:'t',f:(g,u)=>{camisa(g,u,0x2b59ff);estampa(g,c=>{c.lineCap='round';c.strokeStyle='#ffe135';c.lineWidth=52;c.beginPath();c.arc(256,30,130,.6,2.54);c.stroke();c.fillStyle='#6b4423';for(const a of[.6,2.54]){c.beginPath();c.arc(256+130*Math.cos(a),30+130*Math.sin(a),16,0,7);c.fill()}})}},
+ camlista:{n:'Camiseta listrada',p:140,s:'t',f:(g,u)=>{camisa(g,u,0xf7f7f7);const m=M(0xe63946,{side:T.DoubleSide});for(const a of[1.05,1.45,1.85])casca(g,m,1.012,0,2*PI,a,.2)}},
+ colete:{n:'Colete de explorador',p:240,s:'t',f:g=>{const m=M(0x8d6a3b,{side:T.DoubleSide}),d=M(0x5a4023),au=M(0xffd23f);casca(g,m,1.02,PI/2+.42,2*PI-.84,.3,1.95);for(const x of[-.52,.52]){box(.24,.2,.1,d,x,.93,.6,g).rotation.y=x*1.3;ball(.035,au,x,1,.66,g)}}},
+ capa:{n:'Capa de super-herói',p:400,s:'t',f:g=>{const m=M(0xc0161c,{side:T.DoubleSide});const c=mesh(new T.CylinderGeometry(.72,1.15,1.45,24,1,true,PI*.62,PI*.76),m,0,1.02,-.08,g);ball(.09,M(0xffd23f),-.62,1.55,.34,g);ball(.09,M(0xffd23f),.62,1.55,.34,g)}},
 };
+// peças de torso: casca em volta do tronco, mangas nos ombros e estampa no peito
+function casca(g,m,e,p0,pl,t0,tl){const o=mesh(new T.SphereGeometry(1,32,18,p0,pl,t0,tl),m,0,1.12,0,g);o.scale.set(.85*e,.79*e,.72*e);return o}
+function camisa(g,u,cor){const m=M(cor,{side:T.DoubleSide});casca(g,m,1,0,2*PI,0,2.3);for(const l of u.sleeves)ball(.385,m,0,0,0,l)}
+function coracao(c,x,y,r){c.save();c.fillStyle='#e6223a';c.beginPath();c.moveTo(x,y+r*.8);c.bezierCurveTo(x-r*1.6,y-r*.2,x-r*.7,y-r*1.3,x,y-r*.4);c.bezierCurveTo(x+r*.7,y-r*1.3,x+r*1.6,y-r*.2,x,y+r*.8);c.fill();c.restore()}
+function estampa(g,draw){const cv=document.createElement('canvas');cv.width=512;cv.height=256;draw(cv.getContext('2d'));
+ casca(g,new T.MeshLambertMaterial({map:new T.CanvasTexture(cv),transparent:true}),1.015,PI/2-.75,1.5,1.3,.85)}
+// cada parte do corpo tem a sua vaga; ajusta saves antigos em que pescoço dividia a vaga do rosto
+function fixEq(){for(const [v,k] of Object.entries(S.eq)){const h=HATS[k];if(h&&h.s!==v){delete S.eq[v];if(!S.eq[h.s])S.eq[h.s]=k}}}
 // ---------- gorila (corpo único: tronco + cabeça encaixada + braços com ombro, cotovelo e punho)
 const UP=new T.Vector3(0,1,0),_v=new T.Vector3();
 function bone(m,a,b){_v.copy(b).sub(a);const L=_v.length()||.001;m.scale.y=L;m.position.copy(a).addScaledVector(_v,.5);m.quaternion.setFromUnitVectors(UP,_v.normalize())}
@@ -238,6 +252,7 @@ function makeGorilla(color){
  }
  const sm=mesh(new T.TorusGeometry(.17,.03,6,16,2.4),ink,0,-.19,.8,H);sm.rotation.z=PI+.37;
  const cos=new T.Group();H.add(cos);
+ const shirt=new T.Group();body.add(shirt);
  const back=new T.Group();body.add(back);
  const arms=[];
  for(const s of[-1,1]){
@@ -248,7 +263,8 @@ function makeGorilla(color){
   ball(.31,fur,0,.2,-.04,a.h);
   g.add(a.h);arms.push(a);
  }
- g.userData={body,head,arms,fur,cos,back,ph:Math.random()*6,hands:arms.map(a=>a.h)};
+ const sleeves=arms.map(a=>{const l=new T.Group();a.sh.add(l);return l});
+ g.userData={body,head,arms,fur,cos,shirt,sleeves,back,ph:Math.random()*6,hands:arms.map(a=>a.h)};
  animG(g,0,0,true,0);return g;
 }
 const _s=new T.Vector3(),_w=new T.Vector3(),_e=new T.Vector3();
@@ -266,7 +282,7 @@ function animG(g,dt,sp,ground,t,pose){
   a.el.position.copy(_e);bone(a.up,_s,_e);bone(a.lo,_e,_w);
  });
 }
-function dressWith(g,keys){const c=g.userData.cos;c.clear();for(const k of keys)if(HATS[k])HATS[k].f(c)}
+function dressWith(g,keys){const u=g.userData;u.cos.clear();u.shirt.clear();for(const l of u.sleeves)l.clear();for(const k of keys){const h=HATS[k];if(h)h.f(h.s==='t'?u.shirt:u.cos,u)}}
 // bolsa nas costas: nível 1 a 4 (0 = sem bolsa)
 const BAGLOOK=[null,{w:.7,h:.62,d:.34,c:0x8d5a2b,y:1.2},{w:.88,h:.82,d:.42,c:0x2e9d5f,y:1.2},{w:1.04,h:1.08,d:.5,c:0x2d6cdf,y:1.2},{w:1.22,h:1.32,d:.6,c:0xc0161c,y:1.22}];
 function setBag(g,i){const b=g&&g.userData&&g.userData.back;if(!b)return;b.clear();i=+i|0;const D=BAGLOOK[i];if(!D)return;
@@ -448,7 +464,7 @@ function drawMirror(){
 }
 // sala da loja: um gorila por item + botão comprar
 const stands=[];
-Object.keys(HATS).filter(k=>!HATS[k].x).forEach((k,i)=>{const front=i>=5,x=-55+(i%5)*8.5,z=front?-20.2:-51.8,ry=front?PI:0,d=front?-1:1;
+Object.keys(HATS).filter(k=>!HATS[k].x).forEach((k,i,l0)=>{const n=Math.ceil(l0.length/2),front=i>=n,x=-55+(i%n)*(34/(n-1)),z=front?-20.2:-51.8,ry=front?PI:0,d=front?-1:1;
  cyl(1.5,1.65,.7,M(0xffffff),x,.35,z,hub,24);rect(x,z,3,3,.7);
  const g=makeGorilla(['#e63946','#35b7ff','#2ecc71','#9b59b6','#ff8c42'][i%5]);g.scale.setScalar(.95);g.position.set(x,.7,z);g.rotation.y=ry;hub.add(g);dressWith(g,[k]);
  const bz=z+d*2.25;
@@ -547,10 +563,10 @@ if(decoG.visible){
  wreath(-5.2,4.6,-17.55,0);wreath(5.2,4.6,-17.55,0);
 }
 window.__xmas={xmasOn,anoOn,xmasG,anoG,decoG,stands,buy,HATS,cam,scene,R,T,get S(){return S}};
-function refreshShop(){for(const s of stands){const h=HATS[s.k],own=S.owned.includes(s.k);
+function refreshShop(){fixEq();for(const s of stands){const h=HATS[s.k],own=S.owned.includes(s.k);
  s.l.userData.set(own?'COMPRADO':'COMPRAR',own?'#2c5a45':'#b3261e','#ffffff');
  s.a.txt=own?(S.eq[h.s]===s.k?'Tirar ':'Equipar ')+h.n:'Comprar '+h.n+' · gillo$ '+h.p}}
-function buy(k){const h=HATS[k];
+function buy(k){fixEq();const h=HATS[k];
  if(h.x&&!S.owned.includes(k)&&!(h.x===2?anoOn():xmasOn())){toast(h.x===2?'O Ano Novo acabou. Este item saiu da loja.':'O Natal acabou. Este item saiu da loja.');sfx('hit');return}
  if(!S.owned.includes(k)){if(S.coins<h.p){toast('Faltam gillo$ '+(h.p-S.coins));sfx('hit');return}S.coins-=h.p;S.owned.push(k);S.eq[h.s]=k;sfx('win');toast(h.n+' comprado!')}
  else if(S.eq[h.s]===k)delete S.eq[h.s];else S.eq[h.s]=k;
@@ -600,7 +616,7 @@ const BAN=(()=>{const SEG=20,RAD=5,g=new T.TubeGeometry(BANC,SEG,.2,RAD,false),p
  for(let i=0;i<=SEG;i++){const u=i/SEG,c=BANC.getPointAt(u),k=.28+.72*Math.pow(Math.sin(Math.PI*u),.55);
   for(let j=0;j<=RAD;j++){const n=i*(RAD+1)+j;pos.setXYZ(n,c.x+(pos.getX(n)-c.x)*k,c.y+(pos.getY(n)-c.y)*k,c.z+(pos.getZ(n)-c.z)*k)}}
  pos.needsUpdate=true;g.computeVertexNormals();return g})();
-function addBananaMesh(g){const bn=new T.Group();bn.position.y=-.2;bn.rotation.z=.35;bn.scale.setScalar(1.15);g.add(bn);
+function addBananaMesh(g){const bn=new T.Group();bn.position.y=-.2;bn.rotation.z=.35;bn.scale.setScalar(.7);g.add(bn);
  mesh(BAN,M(0xffd93a,{flatShading:true,emissive:0x4d3b00}),0,0,0,bn);
  const p0=BANC.getPointAt(0),t0=BANC.getTangentAt(0),p1=BANC.getPointAt(1),t1=BANC.getTangentAt(1);
  const st=cyl(.06,.085,.28,M(0x6b7a2a),p0.x-t0.x*.1,p0.y-t0.y*.1,p0.z,bn,6);st.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),t0);
@@ -809,7 +825,10 @@ function stepHeld(a,dt){const h=a.held,at=h.att,yaw=at.yaw();
  a.x=at.x()+Math.sin(yaw)*2.1;a.z=at.z()+Math.cos(yaw)*2.1;
  a.g.position.set(a.x,lift*1.1+Math.sin(h.t*40)*.06,a.z);a.g.rotation.y=yaw+PI;animG(a.g,dt,0,false,h.t*9);
  if(h.t<=0){kill(a,h.byPlayer,h.remote)}}
-let cdGrab=0,cdAb=0,dash=0,sprint=0,asMonster=null;
+let cdGrab=0,cdAb=0,dash=0,sprint=0,cdRun=0,runM=0,asMonster=null;
+// corrida dos monstros: mesmo tempo e recarga do CORRER dos gorilas
+function doRun(){if(!asMonster||cdRun>0||!P.alive||player.held||!$('modal').hidden)return;
+ if(game&&game.net&&(game.stun>0||game.age<5))return;runM=1.8;cdRun=6;sfx('jump')}
 const meAtt={range:4,busy:0,x:()=>P.p.x,z:()=>P.p.z,yaw:()=>P.yaw};
 function doGrab(){if(!asMonster||!P.alive||cdGrab>0||!$('modal').hidden)return;
  if(grab(meAtt,actors,true)){cdGrab=1.3}else if(mode==='sandbox'&&pvpGrab()){cdGrab=1.3}else toast('Chegue mais perto de um gorila')}
@@ -860,7 +879,7 @@ function pvpDie(){if(mode!=='sandbox'||!P.alive)return;
  dropHeldBarrel();P.alive=false;pvpT=3.5;player.held=null;pvpStun=0;dash=0;
  if(asMonster)burst(P.p.x,2,P.p.z,0xc4000c,30,.2,10);else popHead({g:me,alive:true});
  flash();sfx('rip');toast('Você foi eliminado na zona PVP!');netT=0}
-function pvpRespawn(){P.alive=true;rebuildMe();place(SX-14+Math.random()*28,5+Math.random()*12,PI);cdGrab=cdAb=0;pvpIn=false;toast('Você voltou!');netT=0}
+function pvpRespawn(){P.alive=true;rebuildMe();place(SX-14+Math.random()*28,5+Math.random()*12,PI);cdGrab=cdAb=cdRun=runM=0;pvpIn=false;toast('Você voltou!');netT=0}
 function pvpGrabbed(r){player.held={t:.95,pid:r.pid};flash();sfx('roar');toast('Um monstro te pegou!')}
 function hitRemote(r,type){const n=performance.now();if(n-(r.hitAt||0)<700)return;r.hitAt=n;netEv(type,r.pid)}
 function pvpTargets(){const out=[];if(mode!=='sandbox')return out;
@@ -1101,13 +1120,13 @@ function go(m){
  for(const b of [...barrels])removeBarrel(b);
  player.held=null;P.alive=true;rebuildMe();
  mode=m;hub.visible=m==='hub';cave.visible=m==='cave';sand.visible=m==='sandbox';
- lighting();cdAb=cdGrab=sprint=0;const b=$('bTurn');if(b)b.textContent='Virar monstro';
+ lighting();cdAb=cdGrab=sprint=cdRun=runM=0;const b=$('bTurn');if(b)b.textContent='Virar monstro';
  $('bExit').hidden=m==='hub';$('sand').hidden=m!=='sandbox';$('hunt').hidden=m!=='game';hud();
 }
 $('bExit').onclick=()=>{$('bExit').blur();const m=mode;go('hub');m==='cave'?place(36,MZ0,-PI/2):place(0,-47,0)};
 // ---------- jogador
 let me=null;
-function dressMe(){dressWith(me,Object.values(S.eq));setBag(me,curBag())}
+function dressMe(){fixEq();dressWith(me,Object.values(S.eq));setBag(me,curBag())}
 function rebuildMe(){if(me)scene.remove(me);me=makeGorilla(S.color);scene.add(me);dressMe()}
 rebuildMe();
 const P={p:new T.Vector3(),vy:0,yaw:PI,camYaw:0,pitch:.35,ground:true,fp:false,alive:true};
@@ -1136,7 +1155,7 @@ function floorAt(){let f=0;if(mode!=='hub')return 0;for(const s of solids){if(s.
 function inRoom(i){const r=ROOMS[i];return mode==='hub'&&P.p.x>r.x0&&P.p.x<r.x1&&P.p.z>r.z0&&P.p.z<r.z1}
 function jump(){if(flyOn&&mode==='hub')return;if(!$('modal').hidden||player.held||!P.alive)return;if(P.ground){P.vy=12;P.ground=false;sfx('jump')}}
 const press=(id,f)=>$(id).addEventListener('pointerdown',e=>{e.preventDefault();f()});
-press('jump',jump);press('grab',doGrab);press('abil',doAbility);
+press('jump',jump);press('grab',doGrab);press('abil',doAbility);press('run',doRun);
 {const hold=(id,on,off)=>{const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();on()});for(const ev of['pointerup','pointercancel','pointerleave'])b.addEventListener(ev,off)};
  hold('jump',()=>{if(flyOn)flyUp=true},()=>{flyUp=false});hold('fDn',()=>{flyDn=true},()=>{flyDn=false})}
 $('use').onclick=()=>{$('use').blur();cur&&cur.fn()};
@@ -1157,7 +1176,7 @@ cv.addEventListener('pointercancel',e=>{if(e.pointerId===lid)lid=null});
 const keys={};
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();keys[k]=1;
  if(k===' '){e.preventDefault();if(!e.repeat)jump()}
- if(!e.repeat&&$('modal').hidden){if(k==='e'&&cur)cur.fn();if(k==='q')doGrab();if(k==='f')doAbility();if(k==='r'&&mode==='cave')cyclePick()}
+ if(!e.repeat&&$('modal').hidden){if(k==='e'&&cur)cur.fn();if(k==='q')doGrab();if(k==='f')doAbility();if(k==='g')doRun();if(k==='r'&&mode==='cave')cyclePick()}
  if(k==='escape'){stopVote();close()}
  if(k.startsWith('arrow')&&$('modal').hidden)e.preventDefault()});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
@@ -1166,7 +1185,7 @@ let pad=[];
 function input(){let x=jx,y=jy;
  x+=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);y+=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);
  try{const gp=[...navigator.getGamepads()].find(g=>g);if(gp){const dz=v=>Math.abs(v||0)<.15?0:v;x+=dz(gp.axes[0]);y+=dz(gp.axes[1]);P.camYaw-=dz(gp.axes[2])*.04;
-  const b=gp.buttons.map(b=>b.pressed),on=i=>b[i]&&!pad[i];if(on(0))jump();if(on(2)&&cur)cur.fn();if(on(1))doGrab();if(on(3))doAbility();pad=b}}catch(e){}
+  const b=gp.buttons.map(b=>b.pressed),on=i=>b[i]&&!pad[i];if(on(0))jump();if(on(2)&&cur)cur.fn();if(on(1))doGrab();if(on(3))doAbility();if(on(5))doRun();pad=b}}catch(e){}
  const d=Math.hypot(x,y);if(d>1){x/=d;y/=d}return[x,y]}
 // ---------- janelas
 function open(html){$('xbtn').hidden=false;if(document.pointerLockElement)document.exitPointerLock();$('box').innerHTML=html;$('modal').hidden=false;$('box').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{stopVote();close()});for(const k in keys)keys[k]=0}
@@ -1219,9 +1238,14 @@ function uiSettings(){const c=S.cfg,rg=(k,n,a,b,u)=>`<label class="opt" for="s_$
  $('box').querySelectorAll('input[type=range]').forEach(i=>i.oninput=()=>{c[i.dataset.k]=+i.value;$('o_'+i.dataset.k).textContent=i.value+i.dataset.u;ap()});
  $('box').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{c.time=b.dataset.t;ap();uiSettings()});
  $('s_sh').onchange=e=>{c.shadows=e.target.checked;ap()};$('s_mir').onchange=e=>{c.mirror=e.target.checked;applyMirrors();ap()};$('s_fps').onchange=e=>{c.fps=e.target.checked;ap()}}
-function uiWardrobe(){const own=S.owned.filter(k=>HATS[k]);
- open(`<h2>Guarda-roupa</h2><p>${own.length?'Um item de cabeça e um de rosto ou corpo por vez. Olhe no espelho da sala pra ver como ficou.':'Você ainda não comprou nada. Aperte o botão COMPRAR na frente de um gorila.'}</p><div class="grid">${own.map(k=>{const h=HATS[k],on=S.eq[h.s]===k;return`<div class="item${on?' on':''}"><b>${h.n}</b><small>${h.s==='h'?'Cabeça':'Rosto ou corpo'}</small><button class="btn${on?' alt':''}" data-k="${k}">${on?'Tirar':'Equipar'}</button></div>`}).join('')}</div>${xb}`);
- $('box').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{buy(b.dataset.k);uiWardrobe()})}
+const PARTES=[['Cabeça','cabeca'],['Pescoço','pescoco'],['Torso','torso']];
+const VAGA={h:['Chapéu','cabeca'],r:['Rosto','cabeca'],n:['Pescoço','pescoco'],t:['Torso','torso']};
+const parteDe=k=>VAGA[HATS[k].s][1];
+function uiWardrobe(){fixEq();const own=S.owned.filter(k=>HATS[k]);
+ const card=k=>{const h=HATS[k],on=S.eq[h.s]===k;return`<div class="item${on?' on':''}"><b>${h.n}</b><small>${VAGA[h.s][0]}</small><button class="btn${on?' alt':''}" data-k="${k}">${on?'Tirar':'Equipar'}</button></div>`};
+ const sec=([nome,id])=>{const l=own.filter(k=>parteDe(k)===id);return`<h3>${nome}</h3>${l.length?`<div class="grid">${l.map(card).join('')}</div>`:'<p>Nenhum item aqui ainda.</p>'}`};
+ open(`<h2>Guarda-roupa</h2><p>${own.length?'Dá pra usar chapéu, rosto, pescoço e torso ao mesmo tempo (um de cada). Olhe no espelho da sala pra ver como ficou.':'Você ainda não comprou nada. Aperte o botão COMPRAR na frente de um gorila.'}</p>${own.length?PARTES.map(sec).join(''):''}${xb}`);
+ $('box').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const y=$('box').scrollTop;buy(b.dataset.k);uiWardrobe();$('box').scrollTop=y})}
 function uiMonsters(){open(`<h2>Seus monstros</h2><p>Você está no nível ${level()}. Ganhe XP com partidas, missões, minérios e dummies.</p><div class="grid">${Object.entries(MON).map(([k,m])=>{const ok=level()>=m.lv,on=S.mon===k;return`<div class="item${on?' on':''}"><b>${m.n}</b><small>${m.d}</small><button class="btn${on?' alt':''}" data-k="${k}" ${ok?'':'disabled'}>${!ok?'Nível '+m.lv:on?'Equipado':'Equipar'}</button></div>`}).join('')}</div>${xb}`);
  $('box').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{equipMon(b.dataset.k);uiMonsters()});xmasMonUI()}
 function uiSell(){const n=OT.reduce((a,t)=>a+(S.ores[t.n]||0),0),v=OT.reduce((a,t)=>a+(S.ores[t.n]||0)*t.v,0);
@@ -1358,6 +1382,9 @@ function uiAdmin(note){
  <label class="opt" for="adAmt"><span>Quantidade</span><input id="adAmt" type="number" value="100"></label>
  <div class="row"><button class="btn" id="adV">volts</button><button class="btn" id="adC">gillo$</button><button class="btn" id="adL">níveis</button></div>
  <p style="font-size:12px;opacity:.8">Número negativo tira. Chega em até 15 segundos, com o jogador online.</p>
+ <h3>Diminuir nível</h3>
+ <label class="opt" for="adDown"><span>Quantos níveis tirar</span><input id="adDown" type="number" min="1" step="1" value="1"></label>
+ <div class="row"><button class="btn" id="adLD">Diminuir nível</button></div>
  <h3>Lobby (só na instalação)</h3>
  <div class="row"><button class="btn" id="adFly"></button></div>
  <label class="opt" for="adMon"><span>Monstro</span><select id="adMon">${Object.entries(MON).map(([k,m])=>`<option value="${k}">${m.n}</option>`).join('')}</select></label>
@@ -1370,7 +1397,7 @@ function uiAdmin(note){
  <div class="row"><button class="btn" id="adB">Banir</button><button class="btn" id="adU">Desbanir</button></div>
  ${canManageAdmins()?'<h3>Admins</h3><div class="row"><button class="btn" id="adA">Dar admin</button><button class="btn" id="adR">Tirar admin</button></div>':''}
  <h3>Banidos e admins agora</h3><div id="adList">Carregando…</div>`);
- for(const id of['adWho','adAmt','adWhy','adDur','adCN','adCU','adMon']){const e=$(id);e.style.cssText='font:inherit;font-size:16px;color:var(--fg);background:#0e2317;border:2px solid var(--line);border-radius:14px;padding:10px 12px;width:100%;box-sizing:border-box;-webkit-user-select:text;user-select:text';e.addEventListener('keydown',ev=>ev.stopPropagation())}
+ for(const id of['adWho','adAmt','adDown','adWhy','adDur','adCN','adCU','adMon']){const e=$(id);e.style.cssText='font:inherit;font-size:16px;color:var(--fg);background:#0e2317;border:2px solid var(--line);border-radius:14px;padding:10px 12px;width:100%;box-sizing:border-box;-webkit-user-select:text;user-select:text';e.addEventListener('keydown',ev=>ev.stopPropagation())}
  const lobbyOk=()=>{if(mode!=='hub'){say('Isso só funciona no lobby (instalação). Feche o painel e volte pra instalação.',1);return false}return true};
  const fb=()=>{$('adFly').textContent=flyOn?'Voar: LIGADO (tocar pra desligar)':'Voar: desligado (tocar pra ligar)'};fb();
  $('adFly').onclick=()=>{if(!lobbyOk())return;setFly(!flyOn);fb();say(flyOn?'Voo ligado. Feche o painel e voe!':'Voo desligado.')};
@@ -1388,6 +1415,9 @@ function uiAdmin(note){
  $('adQB').onclick=async()=>{const t=await target();if(!t)return;const c=conqById($('adQ').value);
   try{await dbPush('inbox/'+ckey(t.k),{conq:c.id,by:USER,ts:Date.now()});say('Enviado: '+c.n+' para '+t.n+'.')}catch(e){say('Não consegui enviar. Confira as regras do Firebase.',1)}};
  $('adV').onclick=give('volts',1,'volts');$('adC').onclick=give('coins',1,'gillo$');$('adL').onclick=give('xp',200,'níveis');
+ $('adLD').onclick=async()=>{const t=await target();if(!t)return;const q=Math.round(+$('adDown').value);
+  if(!(q>=1&&q<=5000)){say('Digite de 1 a 5000 níveis.',1);return}
+  try{await dbPush('inbox/'+ckey(t.k),{xp:-q*200,by:USER,ts:Date.now()});say('Enviado: tirar '+q+(q===1?' nível':' níveis')+' de '+t.n+'.')}catch(e){say('Não consegui enviar. Confira as regras do Firebase.',1)}};
  const isAdm=async k=>{try{return k===SUPER||isDevAdmin(k)||!!await dbGet('admins/'+ckey(k))}catch(e){return false}};
  $('adB').onclick=async()=>{const t=await target();if(!t)return;
   if(t.k===SUPER)return say('Não dá pra banir o dono.',1);
@@ -1509,7 +1539,7 @@ function syncPeers(){if(!room)return;const seen=new Set();
   seen.add(p.peer);
   const nick=censor(String(d.n||'Gorila').slice(0,16));
   const col=/^#[0-9a-f]{6}$/i.test(d.c)?d.c:'#6b7a8f';
-  const hats=Array.isArray(d.h)?d.h.filter(k=>Object.prototype.hasOwnProperty.call(HATS,k)).slice(0,2):[];
+  const hats=Array.isArray(d.h)?d.h.filter(k=>Object.prototype.hasOwnProperty.call(HATS,k)).slice(0,4):[];
   const mk=typeof d.k==='string'&&Object.prototype.hasOwnProperty.call(MON,d.k)?d.k:null;
   const bag=Number.isInteger(d.b)&&d.b>=0&&d.b<=4?d.b:0;
    const md=conqById(d.q),mh=Array.isArray(d.mh)?d.mh.filter(i=>Object.prototype.hasOwnProperty.call(MITEM,i)).slice(0,2):[];
@@ -1741,7 +1771,7 @@ function loop(now){requestAnimationFrame(loop);
  let [ix,iy]=paused||caught||cine?[0,0]:input();
  if(mode==='sandbox'&&pvpStun>0){ix=iy=0;dash=0;pvpStun-=dt}
  if(game&&game.net&&(game.stun>0||(game.role==='monster'&&game.age<5))){ix=iy=0;dash=0;if(game.role==='monster')cdGrab=Math.max(cdGrab,.2)}
- let base=10;if(asMonster)base=MON[asMonster.k].sp*(dash>0?2:1);else if(sprint>0)base=15;
+ let base=10;if(asMonster)base=MON[asMonster.k].sp*(dash>0?2:runM>0?1.4:1);else if(sprint>0)base=15;
  if(keys.shift)base*=1.5;
   if(flyOn&&mode==='hub')base*=1.8;
  if(meAtt.busy>0){meAtt.busy-=dt;ix*=.25;iy*=.25}
@@ -1762,7 +1792,7 @@ function loop(now){requestAnimationFrame(loop);
  me.visible=!asMonster&&!P.fp;
  if(asMonster){asMonster.g.position.copy(P.p);asMonster.g.rotation.y=P.yaw;asMonster.g.userData.pose(t,sp/4,meAtt.busy>0||!!held||dash>0,false);asMonster.g.visible=!P.fp&&P.alive}
  stepMineAnim(dt);stepVM(dt,t,sp);
- if(!paused){stepFx(dt);cdGrab=Math.max(0,cdGrab-dt);cdAb=Math.max(0,cdAb-dt);sprint-=dt;
+ if(!paused){stepFx(dt);cdGrab=Math.max(0,cdGrab-dt);cdAb=Math.max(0,cdAb-dt);sprint-=dt;runM-=dt;cdRun=Math.max(0,cdRun-dt);
   if(dash>0){dash-=dt;for(const a of actors)if(a.alive&&!a.held&&Math.hypot(a.x-P.p.x,a.z-P.p.z)<2.4)kill(a);
    if(P.alive&&inPvp(P.p.x,P.p.z))for(const r of pvpTargets()){const o=r.root.position;if(Math.hypot(o.x-P.p.x,o.z-P.p.z)<2.4)hitRemote(r,'h')}}
   stepShots(dt);
@@ -1801,6 +1831,7 @@ function loop(now){requestAnimationFrame(loop);
  }
  const ub=$('use');ub.hidden=!cur||!!cine;$('aim').hidden=!P.fp||paused||!!cine;if(cur&&ub.textContent!==cur.txt)ub.textContent=cur.txt;
  $('grab').hidden=!asMonster;
+ $('run').hidden=!asMonster;if(asMonster){const r=cdRun>0?Math.ceil(cdRun)+'s':'CORRER';if($('run').textContent!==r)$('run').textContent=r}
  const showAb=asMonster||(mode==='game'&&P.alive);$('abil').hidden=!showAb;
  if(showAb){const s=cdAb>0?Math.ceil(cdAb)+'s':asMonster?MON[asMonster.k].ab:'CORRER';if($('abil').textContent!==s)$('abil').textContent=s}
  // câmera
