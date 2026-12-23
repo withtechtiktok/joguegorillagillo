@@ -129,6 +129,12 @@ const DB_PADRAO="https://gorilla-gillo-default-rtdb.firebaseio.com";
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const accs=()=>{try{return JSON.parse(lsGet('gillo_acc')||'{}')||{}}catch(e){return{}}};
 let USER=lsGet('gillo_sess')||'';if(USER&&!accs()[USER])USER='';
+// conta dos criadores: sem a segunda senha já confirmada neste aparelho, pede login de novo
+const CRIADOR='teste',CRIADOR_H=['b7b13f47f00a1ebe19600c45e6ebf9f4888d51e61c7c81d1914a13b56109bc76','e01f23be4b920b1c81638498b24d78597ff0c5ce44f81a57dcf0d47554f921be'];
+// e só em aparelho onde alguém já entrou numa das contas que liberam (a lista de contas locais só guarda login que deu certo)
+const LIBERAM=['tatau','lusc4scbjr'],criadorLiberado=()=>LIBERAM.some(k=>accs()[k]);
+const SEM_PERMISSAO='Essa conta é especial dos criadores. Este aparelho não tem permissão pra entrar nela.';
+if(USER===CRIADOR&&!(criadorLiberado()&&CRIADOR_H.includes(lsGet('gillo_t2'))))USER='';
 const SAVEKEY=USER?'gillo1_u_'+USER:null;
 let GUEST=false; // convidado: joga sem conta, nada é salvo
 try{if(SAVEKEY)Object.assign(S,JSON.parse(lsGet(SAVEKEY)||'{}'))}catch(e){}
@@ -1377,6 +1383,15 @@ async function cloudNow(){const rec=cloudRec();if(!USER||!cloudBase()||!rec)retu
 addEventListener('pagehide',()=>{const rec=cloudRec();if(USER&&cloudBase()&&rec)try{fetch(accUrl(USER),{method:'PUT',keepalive:true,body:JSON.stringify(rec)})}catch(e){}});
 const LSOK=(()=>{try{localStorage.setItem('_t','1');localStorage.removeItem('_t');return true}catch(e){return false}})();
 const newSalt=()=>Math.random().toString(36).slice(2)+Date.now().toString(36);
+function uiCriador(){return new Promise(ok=>{
+ open(`<h2>Conta especial</h2><p>Essa conta é especial dos criadores do Gorilla Gillo. Digite a segunda senha para entrar.</p><p id="crMsg" style="color:#ffb4a8"></p><label class="opt" for="crPw"><span>Senha especial</span><input id="crPw" type="password" maxlength="60" autocomplete="off"></label><div class="row"><button class="btn" id="crGo">Entrar</button><button class="btn alt" id="crNo">Voltar</button></div>`);
+ $('xbtn').hidden=true;const e=$('crPw');
+ e.style.cssText='font:inherit;font-size:16px;color:var(--fg);background:#0e2317;border:2px solid var(--line);border-radius:14px;padding:10px 12px;width:100%;box-sizing:border-box;-webkit-user-select:text;user-select:text';
+ e.addEventListener('keydown',ev=>{ev.stopPropagation();if(ev.key==='Enter')$('crGo').click()});
+ $('crGo').onclick=()=>{const h=sha256('gillo-criador|'+e.value.trim());
+  if(!CRIADOR_H.includes(h)){$('crMsg').textContent='Senha especial incorreta.';e.value='';return}
+  lsSet('gillo_t2',h);ok(true)};
+ $('crNo').onclick=()=>ok(false)})}
 function uiAuth(tab,msg){
  const reg=tab==='reg';
  open(`<h2>Gorilla Gillo</h2><div class="row" style="margin:6px 0 12px"><button class="btn" id="aTabL" style="${reg?'opacity:.55':''}">Entrar</button><button class="btn" id="aTabR" style="${reg?'':'opacity:.55'}">Criar conta</button></div>
@@ -1404,6 +1419,7 @@ function uiAuth(tab,msg){
    if(cloud){let c;try{c=await cloudGet(k)}catch(e){return done('Sem internet pra falar com a nuvem. Confira a conexão e tente de novo.')}
     if(c)return done('Esse nome já existe. Escolha outro ou entre na conta.')}
    else if(A[k])return done('Esse nome já existe. Escolha outro ou entre na conta.');
+   if(k===CRIADOR){if(!criadorLiberado())return done(SEM_PERMISSAO);if(!await uiCriador())return uiAuth('reg')}
    const salt=newSalt(),rec={n,salt,h:await hashPw(k,p,salt)};A[k]=rec;
    const old=lsGet('gillo1');let d=null;if(!Object.keys(accs()).length&&old&&!lsGet('gillo1_u_'+k)){lsSet('gillo1_u_'+k,old);d=old}
    lsSet('gillo_acc',JSON.stringify(A));
@@ -1415,6 +1431,7 @@ function uiAuth(tab,msg){
    if(!a){return done(net?'Esse nome não existe. Confira o nome ou crie uma conta.':'Sem internet pra falar com a nuvem e essa conta não está salva neste aparelho.')}
    if(!await pwOk(a,k,p))return done('Nome ou senha incorretos.');
    {const bb=cloud&&net?await checkBan(k):null;if(bb)return done(banText(bb))}
+   if(k===CRIADOR){if(!criadorLiberado())return done(SEM_PERMISSAO);if(!await uiCriador())return uiAuth('log')}
    A[k]={n:a.n,salt:a.salt,h:a.h};lsSet('gillo_acc',JSON.stringify(A));
    const key='gillo1_u_'+k;
    if(c&&c.d){let loc=null;try{loc=JSON.parse(lsGet(key)||'null')}catch(e){}if(!loc||(loc.ts||0)<=(c.ts||0))lsSet(key,c.d)}
@@ -1425,7 +1442,7 @@ function uiAuth(tab,msg){
 
 // ---------- admin (dono: LUSC4SCBJR)
 const SUPER='lusc4scbjr';
-const DEV_ADMINS=['teste']; // contas que sempre têm o painel admin (nomes em minúsculo)
+const DEV_ADMINS=[]; // contas que sempre têm o painel admin (nomes em minúsculo)
 const isDevAdmin=k=>DEV_ADMINS.includes(String(k||'').toLowerCase());
 const canManageAdmins=()=>isSuper()||isDevAdmin(USER); // dono + contas fixas do código
 let isAdmin=false,BANNED=null;
@@ -1467,9 +1484,9 @@ function uiAdmin(note){
  <label class="opt" for="adAmt"><span>Quantidade</span><input id="adAmt" type="number" value="100"></label>
  <div class="row"><button class="btn" id="adV">volts</button><button class="btn" id="adC">gillo$</button><button class="btn" id="adL">níveis</button></div>
  <p style="font-size:12px;opacity:.8">Número negativo tira. Chega em até 15 segundos, com o jogador online.</p>
- <h3>Diminuir nível</h3>
- <label class="opt" for="adDown"><span>Quantos níveis tirar</span><input id="adDown" type="number" min="1" step="1" value="1"></label>
- <div class="row"><button class="btn" id="adLD">Diminuir nível</button></div>
+ <h3>Tirar do jogador</h3>
+ <label class="opt" for="adDown"><span>Quanto tirar</span><input id="adDown" type="number" min="1" step="1" value="1"></label>
+ <div class="row"><button class="btn" id="adLD">Tirar níveis</button><button class="btn" id="adCD">Tirar gillo$</button><button class="btn" id="adVD">Tirar volts</button></div>
  <h3>Lobby (só na instalação)</h3>
  <div class="row"><button class="btn" id="adFly"></button></div>
  <label class="opt" for="adMon"><span>Monstro</span><select id="adMon">${Object.entries(MON).map(([k,m])=>`<option value="${k}">${m.n}</option>`).join('')}</select></label>
@@ -1500,9 +1517,10 @@ function uiAdmin(note){
  $('adQB').onclick=async()=>{const t=await target();if(!t)return;const c=conqById($('adQ').value);
   try{await dbPush('inbox/'+ckey(t.k),{conq:c.id,by:USER,ts:Date.now()});say('Enviado: '+c.n+' para '+t.n+'.')}catch(e){say('Não consegui enviar. Confira as regras do Firebase.',1)}};
  $('adV').onclick=give('volts',1,'volts');$('adC').onclick=give('coins',1,'gillo$');$('adL').onclick=give('xp',200,'níveis');
- $('adLD').onclick=async()=>{const t=await target();if(!t)return;const q=Math.round(+$('adDown').value);
-  if(!(q>=1&&q<=5000)){say('Digite de 1 a 5000 níveis.',1);return}
-  try{await dbPush('inbox/'+ckey(t.k),{xp:-q*200,by:USER,ts:Date.now()});say('Enviado: tirar '+q+(q===1?' nível':' níveis')+' de '+t.n+'.')}catch(e){say('Não consegui enviar. Confira as regras do Firebase.',1)}};
+ const take=(field,mult,max,label)=>async()=>{const t=await target();if(!t)return;const q=Math.round(+$('adDown').value);
+  if(!(q>=1&&q<=max)){say('Digite de 1 a '+max+'.',1);return}
+  try{await dbPush('inbox/'+ckey(t.k),{[field]:-q*mult,by:USER,ts:Date.now()});say('Enviado: tirar '+q+' '+(q===1&&field==='xp'?'nível':label)+' de '+t.n+'.')}catch(e){say('Não consegui enviar. Confira as regras do Firebase.',1)}};
+ $('adLD').onclick=take('xp',200,5000,'níveis');$('adCD').onclick=take('coins',1,1000000,'gillo$');$('adVD').onclick=take('volts',1,1000000,'volts');
  const isAdm=async k=>{try{return k===SUPER||isDevAdmin(k)||!!await dbGet('admins/'+ckey(k))}catch(e){return false}};
  $('adB').onclick=async()=>{const t=await target();if(!t)return;
   if(t.k===SUPER)return say('Não dá pra banir o dono.',1);
